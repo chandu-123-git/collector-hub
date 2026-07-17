@@ -1,10 +1,6 @@
-import {
-  useContext,
-} from "react"
+import { useContext, useState } from "react"
 
-import {
-  Link,
-} from "react-router-dom"
+import { Link } from "react-router-dom"
 
 import Navbar from "../components/Navbar"
 
@@ -16,11 +12,78 @@ function MyCollection() {
   const {
     wishlist,
     owned,
+    selling,
     removeFromWishlist,
     removeFromOwned,
+    removeFromSelling,
+    moveToOwned,
+    moveToSelling,
   } = useContext(
     CollectionContext
   )
+
+  const [search, setSearch] =
+    useState("")
+
+  const [category, setCategory] =
+    useState("All")
+
+  const [sort, setSort] =
+    useState("Default")
+
+  const filterItems = (
+    items: any[]
+  ) => {
+    let filtered =
+      items.filter((item) => {
+        const matchesSearch =
+          item.title
+            .toLowerCase()
+            .includes(
+              search.toLowerCase()
+            )
+
+        const matchesCategory =
+          category === "All"
+            ? true
+            : item.category ===
+              category
+
+        return (
+          matchesSearch &&
+          matchesCategory
+        )
+      })
+
+    if (sort === "LowToHigh") {
+      filtered = [
+        ...filtered,
+      ].sort(
+        (a, b) =>
+          a.price - b.price
+      )
+    }
+
+    if (sort === "HighToLow") {
+      filtered = [
+        ...filtered,
+      ].sort(
+        (a, b) =>
+          b.price - a.price
+      )
+    }
+
+    return filtered
+  }
+
+  const filteredWishlist =
+    filterItems(wishlist)
+
+  const filteredOwned =
+    filterItems(owned)
+
+  const filteredSelling =
+    filterItems(selling)
 
   return (
     <>
@@ -39,15 +102,81 @@ function MyCollection() {
           My Collection
         </h1>
 
+        <div
+          style={{
+            display: "flex",
+            gap: "10px",
+            marginBottom:
+              "20px",
+            flexWrap: "wrap",
+          }}
+        >
+          <input
+            type="text"
+            placeholder="Search Items..."
+            value={search}
+            onChange={(e) =>
+              setSearch(
+                e.target.value
+              )
+            }
+          />
+
+          <select
+            value={category}
+            onChange={(e) =>
+              setCategory(
+                e.target.value
+              )
+            }
+          >
+            <option>All</option>
+            <option>
+              Coins
+            </option>
+            <option>
+              Stamps
+            </option>
+            <option>
+              Cards
+            </option>
+            <option>
+              Comics
+            </option>
+          </select>
+
+          <select
+            value={sort}
+            onChange={(e) =>
+              setSort(
+                e.target.value
+              )
+            }
+          >
+            <option value="Default">
+              Sort
+            </option>
+
+            <option value="LowToHigh">
+              Price Low → High
+            </option>
+
+            <option value="HighToLow">
+              Price High → Low
+            </option>
+          </select>
+        </div>
+
         <h2>
           Wishlist (
-          {wishlist.length})
+          {filteredWishlist.length})
         </h2>
 
-        {wishlist.length === 0 && (
+        {filteredWishlist.length ===
+          0 && (
           <p>
-            No wishlist items
-            yet.
+            No matching wishlist
+            items found.
           </p>
         )}
 
@@ -58,7 +187,7 @@ function MyCollection() {
             flexWrap: "wrap",
           }}
         >
-          {wishlist.map(
+          {filteredWishlist.map(
             (item: any) => (
               <div
                 key={item.id}
@@ -72,21 +201,29 @@ function MyCollection() {
                 }}
               >
                 <img
-                  src={item.image}
-                  alt={item.title}
-                  style={{
-                    width:
-                      "100%",
-                    height:
-                      "150px",
-                    objectFit:
-                      "cover",
-                  }}
-                />
+  src={item.image}
+  alt={item.title}
+  onError={(e) => {
+    e.currentTarget.src =
+      "https://via.placeholder.com/300x200?text=No+Image"
+  }}
+  style={{
+    width: "100%",
+    height: "150px",
+    objectFit: "cover",
+  }}
+/>
 
                 <h3>
                   {item.title}
                 </h3>
+
+                <p>
+                  Category:{" "}
+                  {
+                    item.category
+                  }
+                </p>
 
                 <p>
                   ₹
@@ -96,6 +233,107 @@ function MyCollection() {
                 <button
                   onClick={() =>
                     removeFromWishlist(
+                      item.id
+                    )
+                  }
+                >
+                  Remove
+                </button>
+
+                <button
+                  onClick={() =>
+                    moveToOwned(
+                      item
+                    )
+                  }
+                >
+                  Owned
+                </button>
+
+                <button
+                  onClick={() =>
+                    moveToSelling(
+                      item
+                    )
+                  }
+                >
+                  Selling
+                </button>
+              </div>
+            )
+          )}
+        </div>
+
+        <h2
+          style={{
+            marginTop:
+              "40px",
+          }}
+        >
+          Owned (
+          {filteredOwned.length})
+        </h2>
+
+        {filteredOwned.length ===
+          0 && (
+          <p>
+            No matching owned
+            items found.
+          </p>
+        )}
+
+        <div
+          style={{
+            display: "flex",
+            gap: "20px",
+            flexWrap: "wrap",
+          }}
+        >
+          {filteredOwned.map(
+            (item: any) => (
+              <div
+                key={item.id}
+                style={{
+                  border:
+                    "1px solid #ccc",
+                  borderRadius:
+                    "10px",
+                  padding: "15px",
+                  width: "250px",
+                }}
+              >
+               <img
+  src={item.image}
+  alt={item.title}
+  onError={(e) => {
+    e.currentTarget.src =
+      "https://via.placeholder.com/300x200?text=No+Image"
+  }}
+  style={{
+    width: "100%",
+    height: "150px",
+    objectFit: "cover",
+  }}
+/>
+                <h3>
+                  {item.title}
+                </h3>
+
+                <p>
+                  Category:{" "}
+                  {
+                    item.category
+                  }
+                </p>
+
+                <p>
+                  ₹
+                  {item.price}
+                </p>
+
+                <button
+                  onClick={() =>
+                    removeFromOwned(
                       item.id
                     )
                   }
@@ -113,14 +351,15 @@ function MyCollection() {
               "40px",
           }}
         >
-          Owned (
-          {owned.length})
+          Selling (
+          {filteredSelling.length})
         </h2>
 
-        {owned.length === 0 && (
+        {filteredSelling.length ===
+          0 && (
           <p>
-            No collection
-            items yet.
+            No matching selling
+            items found.
           </p>
         )}
 
@@ -131,7 +370,7 @@ function MyCollection() {
             flexWrap: "wrap",
           }}
         >
-          {owned.map(
+          {filteredSelling.map(
             (item: any) => (
               <div
                 key={item.id}
@@ -144,31 +383,49 @@ function MyCollection() {
                   width: "250px",
                 }}
               >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  style={{
-                    width:
-                      "100%",
-                    height:
-                      "150px",
-                    objectFit:
-                      "cover",
-                  }}
-                />
+               <img
+  src={item.image}
+  alt={item.title}
+  onError={(e) => {
+    e.currentTarget.src =
+      "https://via.placeholder.com/300x200?text=No+Image"
+  }}
+  style={{
+    width: "100%",
+    height: "150px",
+    objectFit: "cover",
+  }}
+/>
 
                 <h3>
                   {item.title}
                 </h3>
 
                 <p>
+                  Category:{" "}
+                  {
+                    item.category
+                  }
+                </p>
+
+                <p>
                   ₹
                   {item.price}
                 </p>
+                <p>
+  Date Added:{" "}
+  {item.dateAdded}
+</p>
+<p>
+  Estimated Value: ₹
+  {Math.round(
+    item.price * 1.15
+  )}
+</p>
 
                 <button
                   onClick={() =>
-                    removeFromOwned(
+                    removeFromSelling(
                       item.id
                     )
                   }

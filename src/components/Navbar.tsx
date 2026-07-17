@@ -32,18 +32,36 @@ function Navbar() {
         Collector Hub
       </Link>
 
-      <Link
-        to="/collection"
+      <div
         style={{
-          textDecoration: "none",
-          color: "black",
+          display: "flex",
+          gap: "20px",
+          alignItems: "center",
         }}
       >
-        Wishlist (
-        {wishlist.length}) |
-        Collection (
-        {owned.length})
-      </Link>
+        <Link
+          to="/community"
+          style={{
+            textDecoration: "none",
+            color: "black",
+          }}
+        >
+          Community Feed
+        </Link>
+
+        <Link
+          to="/collection"
+          style={{
+            textDecoration: "none",
+            color: "black",
+          }}
+        >
+          Wishlist (
+          {wishlist.length}) |
+          Collection (
+          {owned.length})
+        </Link>
+      </div>
     </div>
   )
 }

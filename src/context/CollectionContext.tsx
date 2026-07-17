@@ -16,6 +16,9 @@ export function CollectionProvider({
   const [owned, setOwned] =
     useState<any[]>([])
 
+  const [selling, setSelling] =
+    useState<any[]>([])
+
   useEffect(() => {
     const savedWishlist =
       localStorage.getItem(
@@ -25,6 +28,11 @@ export function CollectionProvider({
     const savedOwned =
       localStorage.getItem(
         "owned"
+      )
+
+    const savedSelling =
+      localStorage.getItem(
+        "selling"
       )
 
     if (savedWishlist) {
@@ -40,6 +48,12 @@ export function CollectionProvider({
         JSON.parse(savedOwned)
       )
     }
+
+    if (savedSelling) {
+      setSelling(
+        JSON.parse(savedSelling)
+      )
+    }
   }, [])
 
   useEffect(() => {
@@ -52,14 +66,23 @@ export function CollectionProvider({
       "owned",
       JSON.stringify(owned)
     )
-  }, [wishlist, owned])
+
+    localStorage.setItem(
+      "selling",
+      JSON.stringify(selling)
+    )
+  }, [
+    wishlist,
+    owned,
+    selling,
+  ])
 
   const addToWishlist = (
     item: any
   ) => {
     const exists =
       wishlist.find(
-        product =>
+        (product) =>
           product.id === item.id
       )
 
@@ -72,7 +95,11 @@ export function CollectionProvider({
 
     setWishlist([
       ...wishlist,
-      item,
+      {
+        ...item,
+        dateAdded:
+          new Date().toLocaleDateString(),
+      },
     ])
   }
 
@@ -80,7 +107,7 @@ export function CollectionProvider({
     item: any
   ) => {
     const exists = owned.find(
-      product =>
+      (product) =>
         product.id === item.id
     )
 
@@ -93,8 +120,83 @@ export function CollectionProvider({
 
     setOwned([
       ...owned,
+      {
+        ...item,
+        dateAdded:
+          new Date().toLocaleDateString(),
+      },
+    ])
+  }
+
+  const moveToOwned = (
+    item: any
+  ) => {
+    const exists = owned.find(
+      (product) =>
+        product.id === item.id
+    )
+
+    if (exists) {
+      alert(
+        "Already in Owned"
+      )
+      return
+    }
+
+    setOwned([
+      ...owned,
       item,
     ])
+
+    setWishlist(
+      wishlist.filter(
+        (product) =>
+          product.id !== item.id
+      )
+    )
+
+    setSelling(
+      selling.filter(
+        (product) =>
+          product.id !== item.id
+      )
+    )
+  }
+
+  const moveToSelling = (
+    item: any
+  ) => {
+    const exists =
+      selling.find(
+        (product) =>
+          product.id === item.id
+      )
+
+    if (exists) {
+      alert(
+        "Already in Selling"
+      )
+      return
+    }
+
+    setSelling([
+      ...selling,
+      item,
+    ])
+
+    setWishlist(
+      wishlist.filter(
+        (product) =>
+          product.id !== item.id
+      )
+    )
+
+    setOwned(
+      owned.filter(
+        (product) =>
+          product.id !== item.id
+      )
+    )
   }
 
   const removeFromWishlist = (
@@ -102,7 +204,8 @@ export function CollectionProvider({
   ) => {
     setWishlist(
       wishlist.filter(
-        item => item.id !== id
+        (item) =>
+          item.id !== id
       )
     )
   }
@@ -112,7 +215,19 @@ export function CollectionProvider({
   ) => {
     setOwned(
       owned.filter(
-        item => item.id !== id
+        (item) =>
+          item.id !== id
+      )
+    )
+  }
+
+  const removeFromSelling = (
+    id: number
+  ) => {
+    setSelling(
+      selling.filter(
+        (item) =>
+          item.id !== id
       )
     )
   }
@@ -122,10 +237,14 @@ export function CollectionProvider({
       value={{
         wishlist,
         owned,
+        selling,
         addToWishlist,
         addToOwned,
+        moveToOwned,
+        moveToSelling,
         removeFromWishlist,
         removeFromOwned,
+        removeFromSelling,
       }}
     >
       {children}

@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom"
-import { products } from "../data/products"
 import { Link } from "react-router-dom"
+
+import { products } from "../data/products"
 
 function ProductDetails() {
   const { id } = useParams()
@@ -12,21 +13,32 @@ function ProductDetails() {
 
   if (!product) {
     return (
-      <h2>
-        Product Not Found
-      </h2>
+      <div
+        style={{
+          padding: "20px",
+        }}
+      >
+        <h2>
+          ❌ Product Not Found
+        </h2>
+
+        <Link to="/">
+          Back to Marketplace
+        </Link>
+      </div>
     )
   }
 
   return (
     <div
       style={{
-        padding: "20px"
+        padding: "20px",
       }}
     >
-        <Link to="/">
-  ← Back to Marketplace
-</Link>
+      <Link to="/">
+        ← Back to Marketplace
+      </Link>
+
       <h1>
         {product.title}
       </h1>
@@ -34,23 +46,25 @@ function ProductDetails() {
       <img
         src={product.image}
         alt={product.title}
+        onError={(e) => {
+          e.currentTarget.src =
+            "https://via.placeholder.com/300x200?text=No+Image"
+        }}
         style={{
           width: "400px",
           height: "250px",
           objectFit: "cover",
-          borderRadius: "10px"
+          borderRadius: "10px",
         }}
       />
 
       <h3>
-        Category:
-        {" "}
+        Category:{" "}
         {product.category}
       </h3>
 
       <h3>
-        Condition:
-        {" "}
+        Condition:{" "}
         {product.condition}
       </h3>
 
@@ -60,14 +74,12 @@ function ProductDetails() {
       </h3>
 
       <h3>
-        Seller:
-        {" "}
+        Seller:{" "}
         {product.seller}
       </h3>
 
       <h3>
-        Location:
-        {" "}
+        Location:{" "}
         {product.location}
       </h3>
     </div>

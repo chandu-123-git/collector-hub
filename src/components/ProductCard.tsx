@@ -32,6 +32,10 @@ function ProductCard({ product }: any) {
         <img
           src={product.image}
           alt={product.title}
+          onError={(e) => {
+            e.currentTarget.src =
+              "https://via.placeholder.com/300x200?text=No+Image"
+          }}
           style={{
             width: "250px",
             height: "180px",
